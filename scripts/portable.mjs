@@ -1,7 +1,7 @@
 import { readFile, writeFile, rm } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
-// Embed the compiled assets so the demo can open directly from the file system.
+// Embed the compiled assets so the site can open directly from the file system.
 const dir = resolve('dist')
 const entry = resolve(dir, 'index.html')
 let html = await readFile(entry, 'utf8')

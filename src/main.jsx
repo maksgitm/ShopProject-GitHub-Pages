@@ -23,7 +23,7 @@ const maxQuantity = 99
 const catalogCategories = categories.filter((category) => category !== 'Услуги')
 const pickupAddress = 'г. Москва, ул. Большая Семёновская, д. 45'
 const contactPhone = '+7 (495) 123-45-67'
-const contactEmail = 'info@shopproject.example'
+const contactEmail = 'info@electrobuy.ru'
 const workingHours = 'Пн–пт, 09:00–18:00'
 
 function readStorage(key, fallback) {
@@ -40,9 +40,9 @@ function useStoredState(key, initial, read = (value) => value) {
 }
 
 function Brand() {
-  return <a className="brand" href="#/" aria-label="ShopProject — главная страница">
+  return <a className="brand" href="#/" aria-label="ElectroBuy — главная страница">
     <span className="brand-icon" aria-hidden="true"><AudioLines size={22} /></span>
-    <span>Shop<span>Project</span></span>
+    <span>Electro<span>Buy</span></span>
   </a>
 }
 
@@ -101,7 +101,7 @@ function Home({ cardProps, openRequest }) {
   return <div className="home-page">
     <div className="wrap">
       <section className="hero" aria-labelledby="hero-title">
-        <img className="hero-image" src={hero} alt="Графитовые беспроводные наушники в студийной съёмке" fetchPriority="high" />
+        <img className="hero-image" src={hero} alt="Главный баннер интернет-магазина ElectroBuy" fetchPriority="high" />
         <div className="hero-copy">
           <p className="hero-label">Гаджеты и аксессуары</p>
           <h1 id="hero-title">Техника для<br />вашего ритма</h1>
@@ -130,7 +130,7 @@ function Home({ cardProps, openRequest }) {
         })}</div>
       </section>
       <section className="section faq" id="faq">
-        <div><h2>Вопросы и ответы</h2><button className="button outline" onClick={() => openRequest({})}>Оставить заявку</button></div>
+        <div className="faq-heading"><h2>Вопросы и ответы</h2><button className="button outline" onClick={() => openRequest({})}>Оставить заявку</button></div>
         <div className="faq-list">{faq.map(([question, answer]) => <details key={question}><summary>{question}<ChevronDown size={19} aria-hidden="true" /></summary><p>{answer}</p></details>)}</div>
       </section>
     </div>
@@ -259,8 +259,8 @@ function Services({ openRequest }) {
 function Contacts({ openRequest }) {
   const contacts = [
     [MapPin, 'Адрес пункта самовывоза', pickupAddress, null],
+    [Phone, 'Рабочий телефон', contactPhone, 'tel:+74951234567'],
     [Clock, 'Время работы', workingHours, null],
-    [Phone, 'Телефон', contactPhone, 'tel:+74951234567'],
     [Mail, 'Электронная почта', contactEmail, 'mailto:' + contactEmail],
   ]
   return <div className="wrap inner-page">
@@ -273,7 +273,7 @@ function Contacts({ openRequest }) {
       <section className="feedback-panel"><Headset size={34} aria-hidden="true" /><h2>Обратная связь</h2><p>Подготовьте заявку на консультацию, заказ или настройку оборудования.</p><button className="button primary" onClick={() => openRequest({})}>Оставить заявку</button></section>
     </div>
     <section className="pickup-section" aria-labelledby="pickup-title">
-      <div><p className="section-eyebrow">Самовывоз</p><h2 id="pickup-title">Пункт выдачи в Москве</h2><p>Адрес пункта самовывоза: {pickupAddress}. Перед поездкой уточните готовность заказа.</p>
+      <div><p className="section-eyebrow">Самовывоз</p><h2 id="pickup-title">Пункт выдачи в Москве</h2><p>Заберите оформленный заказ по адресу: {pickupAddress}. Перед поездкой уточните готовность заказа.</p>
         <a className="map-link" href="https://yandex.ru/maps/?text=%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0%2C%20%D1%83%D0%BB.%20%D0%91%D0%BE%D0%BB%D1%8C%D1%88%D0%B0%D1%8F%20%D0%A1%D0%B5%D0%BC%D1%91%D0%BD%D0%BE%D0%B2%D1%81%D0%BA%D0%B0%D1%8F%2C%2045" target="_blank" rel="noreferrer">Открыть маршрут в Яндекс Картах</a>
       </div>
       <div className="pickup-map" role="region" aria-label="Яндекс Карта пункта самовывоза">
@@ -304,7 +304,7 @@ function Account() {
         <button className="button primary" type="submit">Сохранить данные</button>
         {saved && <p className="account-saved" role="status"><CheckCircle2 size={18} /> Данные сохранены в этом браузере.</p>}
       </form>
-      <aside className="feedback-panel account-info"><UserRound size={34} aria-hidden="true" /><h2>Ваш профиль</h2><p>Данные профиля сохраняются в этом браузере и доступны при следующем посещении с этого устройства.</p><a className="button primary" href="#/catalog">Перейти в каталог</a></aside>
+      <aside className="feedback-panel account-info"><UserRound size={34} aria-hidden="true" /><h2>Ваш профиль</h2><p>Данные профиля хранятся локально в этом браузере и не синхронизируются между устройствами.</p><a className="button primary" href="#/catalog">Перейти в каталог</a></aside>
     </div>
   </div>
 }
@@ -313,20 +313,19 @@ function Footer({ openRequest }) {
   return <footer className="footer">
     <div className="wrap">
       <div className="footer-main">
-        <div className="footer-brand"><Brand /><p>Гаджеты, аксессуары и настройка техники.</p></div>
+        <div className="footer-brand"><Brand /><p>Гаджеты, аксессуары и настройка техники.</p><button className="button outline" onClick={() => openRequest({})}>Оставить заявку</button></div>
+        <div className="footer-links">
+          <nav aria-label="Ссылки в подвале"><a href="#/catalog">Каталог</a><a href="#/services">Услуги</a><a href="#/services?section=tariffs">Тарифы</a><a href="#/?section=faq">Вопросы и ответы</a></nav>
+        </div>
         <section className="footer-contacts" aria-label="Контакты магазина">
           <h2>Контакты</h2>
           <p><MapPin size={16} aria-hidden="true" />{pickupAddress}</p>
-          <p><Clock size={16} aria-hidden="true" />{workingHours}</p>
           <p><Phone size={16} aria-hidden="true" /><a href="tel:+74951234567">{contactPhone}</a></p>
+          <p><Clock size={16} aria-hidden="true" />{workingHours}</p>
           <p><Mail size={16} aria-hidden="true" /><a href={'mailto:' + contactEmail}>{contactEmail}</a></p>
         </section>
-        <div className="footer-links">
-          <nav aria-label="Ссылки в подвале"><a href="#/catalog">Каталог</a><a href="#/services">Услуги</a><a href="#/services?section=tariffs">Тарифы</a><a href="#/?section=faq">Вопросы и ответы</a></nav>
-          <button className="button outline" onClick={() => openRequest({})}>Оставить заявку</button>
-        </div>
       </div>
-      <p className="copyright">© 2026 ShopProject · Интернет-магазин техники</p>
+      <p className="copyright">© 2026 ElectroBuy. Все права защищены.</p>
     </div>
   </footer>
 }
@@ -355,7 +354,7 @@ function Modal({ title, close, children, wide = false, drawer = false }) {
 
 function ProductReviews({ reviews }) {
   return <section className="reviews" aria-labelledby="reviews-title">
-    <div className="reviews-heading"><h3 id="reviews-title">Отзывы покупателей</h3><span><Star size={16} fill="currentColor" aria-hidden="true" /> 5.0</span></div>
+    <div className="reviews-heading"><h3 id="reviews-title">Отзывы покупателей</h3><span><Star size={16} fill="currentColor" aria-hidden="true" /> 5.0 · отзывы покупателей</span></div>
     <div className="review-grid">
       {reviews.map((review) => <article className="review-card" key={review.author + review.date}>
         <img className="review-image" src={review.image} alt={review.imageAlt} loading="lazy" />
@@ -417,7 +416,7 @@ function RequestForm({ request, close }) {
           plan ? [{ id: 'plan-' + plan.id, name: 'Тариф «' + plan.name + '»', quantity: 1, price: plan.price }] : [])
     const payload = { name, email, phone, topic, comment, items: lines, total: total || 0 }
     const text = [
-      'ShopProject — заявка',
+      'ElectroBuy — заявка',
       'Дата: ' + new Date().toLocaleDateString('ru-RU'),
       'Тема: ' + topic,
       ...(order ? ['Позиции: ' + order + (product ? ' × ' + quantity : ''), 'Итого: ' + money(total)] : []),
@@ -448,7 +447,7 @@ function RequestForm({ request, close }) {
     const url = URL.createObjectURL(new Blob(['\ufeff', result], { type: 'text/plain;charset=utf-8' }))
     const link = document.createElement('a')
     link.href = url
-    link.download = 'ShopProject-заявка.txt'
+    link.download = 'ElectroBuy-заявка.txt'
     link.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
@@ -460,7 +459,7 @@ function RequestForm({ request, close }) {
   </div>
   return <form className="request-form" onSubmit={submit}>
     {order && <div className="order-summary"><strong>{order}</strong><span>{money(total)}</span></div>}
-    <p className="form-note">{saving ? 'Отправляем заявку…' : 'Заполните данные, чтобы сформировать заявку.'}</p>
+    <p className="form-note">{saving ? 'Отправляем заявку…' : 'Заполните данные. Если сервер магазина не запущен, заявку можно будет скачать файлом.'}</p>
     <div className="form-grid">
       <label>Имя<input name="name" autoComplete="name" defaultValue={readStorage('shopproject:profile', {}).name || ''} required minLength="2" maxLength="80" pattern=".*\S.*" /></label>
       <label>Телефон<input name="phone" type="tel" autoComplete="tel" defaultValue={readStorage('shopproject:profile', {}).phone || ''} required pattern="(?=(?:\D*\d){10,15}\D*$)[+0-9\s\(\)\-]+" maxLength="30" title="Введите от 10 до 15 цифр. Допустимы пробелы, скобки и дефисы." /></label>
@@ -506,7 +505,7 @@ function App() {
     if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' })
     else window.scrollTo({ top: 0, behavior: 'auto' })
     const title = pageTitles[page] || 'Главная'
-    document.title = page === '/catalog' && params.has('favorites') ? 'Избранное — ShopProject' : title + ' — ShopProject'
+    document.title = page === '/catalog' && params.has('favorites') ? 'Избранное — ElectroBuy' : title + ' — ElectroBuy'
   }, [location])
   useEffect(() => {
     if (!notice) return

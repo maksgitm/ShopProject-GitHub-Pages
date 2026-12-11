@@ -132,7 +132,7 @@ main { flex: 1; }
 .category-card { display: flex; align-items: center; gap: 14px; padding: 20px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); font-weight: 720; }
 .category-card svg { color: var(--accent); }
 .category-card:hover { background: var(--tint); border-color: #cbb5fb; }
-.faq { display: grid; grid-template-columns: 1fr 1.6fr; gap: 28px; margin-bottom: 0; }
+.faq { display: grid; grid-template-columns: 1fr 1.6fr; gap: 28px; margin-bottom: 65px; }
 .faq .button { margin-top: 18px; }
 .faq-list { display: grid; gap: 8px; }
 .faq-list details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
@@ -476,3 +476,82 @@ dialog::backdrop { background: #180d2b88; backdrop-filter: blur(3px); }
 .account-saved { display: flex; align-items: center; gap: 8px; color: var(--accent-dark); font-weight: 650; }
 .account-info { align-items: flex-start; }
 @media (max-width: 760px) { .account-layout { grid-template-columns: 1fr; } }
+
+
+/* ElectroBuy layout refinements */
+.faq { display: block; margin-bottom: 48px; }
+.faq-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 18px; }
+.faq-heading h2 { margin: 0; }
+.faq .button { margin-top: 0; flex: 0 0 auto; }
+.faq-list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+
+.footer-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 28px;
+}
+.footer-links { justify-self: start; }
+.footer-links nav { margin-top: 2px; }
+.footer-brand { justify-self: center; }
+.footer-contacts { justify-self: end; max-width: 100%; }
+.footer-contacts p { overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  .faq { margin-bottom: 38px; }
+  .faq-heading { margin-bottom: 15px; }
+  .faq-list { grid-template-columns: 1fr; }
+  .footer-main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+  }
+  .footer-brand { grid-column: 1 / -1; grid-row: 1; justify-self: start; }
+  .footer-contacts { grid-column: 1; grid-row: 2; justify-self: stretch; }
+  .footer-links { grid-column: 2; grid-row: 2; justify-self: stretch; }
+}
+
+@media (max-width: 490px) {
+  .faq-heading { align-items: flex-start; flex-wrap: wrap; }
+  .footer-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 12px; }
+  .footer-brand { grid-column: 1 / -1; grid-row: 1; }
+  .footer-contacts { grid-column: 1; grid-row: 2; min-width: 0; }
+  .footer-links { grid-column: 2; grid-row: 2; display: grid; align-content: start; justify-items: start; width: auto; min-width: 0; }
+  .footer-links nav { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .footer-links .button { white-space: normal; text-align: center; }
+  .footer-contacts p { font-size: .78rem; }
+}
+
+/* Footer columns: brand and request on the left, navigation centered, contacts on the right. */
+.footer-brand {
+  justify-self: start;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.footer-brand .button { justify-self: start; }
+.footer-links {
+  justify-self: center;
+  align-self: start;
+  display: block;
+}
+.footer-links nav {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  margin-top: 0;
+}
+
+@media (max-width: 760px) {
+  .footer-brand { grid-column: 1 / -1; grid-row: 1; justify-self: start; }
+  .footer-contacts { grid-column: 1; grid-row: 2; justify-self: stretch; }
+  .footer-links { grid-column: 2; grid-row: 2; justify-self: center; width: 100%; }
+  .footer-links nav { justify-items: center; }
+}
+
+@media (max-width: 490px) {
+  .footer-brand { grid-column: 1 / -1; grid-row: 1; }
+  .footer-contacts { grid-column: 1; grid-row: 2; }
+  .footer-links { grid-column: 2; grid-row: 2; display: block; width: 100%; }
+  .footer-links nav { display: grid; grid-template-columns: 1fr; justify-items: center; gap: 8px; }
+  .footer-brand .button { white-space: normal; }
+}
