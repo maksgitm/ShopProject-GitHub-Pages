@@ -8,10 +8,13 @@ import {
 } from 'lucide-react'
 import { products, categories, plans, features, faq, money, servicesList } from './data'
 import hero from './assets/hero.jpg'
+import headphonesPhoto from './assets/headphones.jpg'
+import homePhoto from './assets/home.jpg'
+import speakerPhoto from './assets/speaker.jpg'
 import './style.css'
 
-const nav = [['/', 'Главная'], ['/catalog', 'Каталог'], ['/services', 'Услуги'], ['/contacts', 'Контакты']]
-const pageTitles = { '/': 'Главная', '/catalog': 'Каталог', '/services': 'Услуги', '/contacts': 'Контакты', '/account': 'Личный кабинет' }
+const nav = [['/', 'Главная'], ['/catalog', 'Каталог'], ['/services', 'Услуги'], ['/loyalty', 'Программа лояльности'], ['/about', 'О нас'], ['/contacts', 'Контакты']]
+const pageTitles = { '/': 'Главная', '/catalog': 'Каталог', '/services': 'Услуги', '/loyalty': 'Программа лояльности', '/about': 'О нас', '/contacts': 'Контакты', '/account': 'Личный кабинет' }
 const categoryIcons = { 'Аудио': Headphones, 'Гаджеты': Watch, 'Аксессуары': BatteryCharging, 'Услуги': House }
 const serviceIcons = { setup: House, install: Wrench, diagnostics: Settings, remote: Wifi }
 const route = () => {
@@ -79,8 +82,8 @@ function ProductCard({ product, favorites, toggleFavorite, add, showProduct }) {
   const favorite = favorites.includes(product.id)
   return <article className="product-card">
     <div className="product-media">
-      <button className="product-image" onClick={() => showProduct(product)} aria-label={'Подробнее о товаре: ' + product.name}>
-        <img src={product.image} alt={'Фотография товара «' + product.name + '»'} loading="lazy" width="500" height="500" />
+      <button className="product-image" onClick={() => showProduct(product)} aria-label={'Открыть подробную информацию о товаре ' + product.name + '. ' + product.kind + '. ' + product.description + ' Цена ' + money(product.price) + '. Характеристики: ' + product.specs.map(([name, value]) => name + ' — ' + value).join(', ')}>
+        <img src={product.image} alt={product.name + '. ' + product.kind + '. Категория: ' + product.category + '. ' + product.description + ' Характеристики: ' + product.specs.map(([name, value]) => name + ': ' + value).join('; ') + '. Цена: ' + money(product.price)} loading="lazy" width="500" height="500" />
       </button>
       {(product.old || product.fresh) && <span className={'product-tag ' + (product.old ? 'discount' : '')}>{product.old ? '−' + Math.round((1 - product.price / product.old) * 100) + '%' : 'Новинка'}</span>}
       <button className={'icon-btn favorite ' + (favorite ? 'selected' : '')} onClick={() => toggleFavorite(product.id)} aria-label={(favorite ? 'Убрать из избранного: ' : 'В избранное: ') + product.name} aria-pressed={favorite}><Heart size={19} /></button>
@@ -268,7 +271,7 @@ function Contacts({ openRequest }) {
     <div className="page-heading"><h1>Контакты</h1><p>Заберите заказ самостоятельно или свяжитесь с нами в рабочее время.</p></div>
     <div className="contact-layout">
       <section className="contact-list" aria-label="Контактная информация">
-        {contacts.map(([Icon, label, value, href]) => <div key={label} className="contact-row"><span className="benefit-icon" aria-hidden="true"><Icon size={23} /></span><div><h2>{label}</h2>{href ? <a href={href}>{value}</a> : <p>{value}</p>}{label === 'Телефон' && <small>Звонить в рабочее время.</small>}</div></div>)}
+        {contacts.map(([Icon, label, value, href]) => <div key={label} className="contact-row"><span className="benefit-icon" aria-hidden="true"><Icon size={23} /></span><div><h2>{label}</h2>{href ? <a href={href}>{value}</a> : <p>{value}</p>}{label === 'Рабочий телефон' && <small>Звонить в рабочее время.</small>}</div></div>)}
       </section>
       <section className="feedback-panel"><Headset size={34} aria-hidden="true" /><h2>Обратная связь</h2><p>Подготовьте заявку на консультацию, заказ или настройку оборудования.</p><button className="button primary" onClick={() => openRequest({})}>Оставить заявку</button></section>
     </div>
@@ -280,6 +283,65 @@ function Contacts({ openRequest }) {
         <iframe title="Яндекс Карты — пункт самовывоза на Большой Семёновской улице" src="https://yandex.ru/map-widget/v1/?ll=37.7175%2C55.7821&z=16&pt=37.7175%2C55.7821%2Cpm2rdm" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
       </div>
     </section>
+    <section className="contact-details section" aria-labelledby="contact-help-title">
+      <div className="page-heading"><p className="section-eyebrow">Мы на связи</p><h2 id="contact-help-title">Чем мы можем помочь</h2><p>Команда ElectroBuy поможет с выбором техники, оформлением заказа и вопросами после покупки.</p></div>
+      <div className="contact-info-grid">
+        <article className="info-card"><Phone aria-hidden="true"/><h3>Консультация перед покупкой</h3><p>Расскажите, для каких задач выбираете устройство. Поможем сравнить характеристики, подобрать совместимые аксессуары и сориентируем по доступным вариантам.</p><a href="tel:+74951234567">Позвонить: {contactPhone}</a></article>
+        <article className="info-card"><Truck aria-hidden="true"/><h3>Доставка и получение</h3><p>Уточните состояние заказа, удобный способ получения и ориентировочные сроки доставки. Для самовывоза рекомендуем заранее подтвердить готовность заказа.</p><a href="mailto:info@electrobuy.ru">Написать по электронной почте</a></article>
+        <article className="info-card"><ShieldCheck aria-hidden="true"/><h3>Гарантия и обслуживание</h3><p>Подскажем, какие документы понадобятся для обращения по гарантии, и поможем организовать диагностику или настройку приобретённого устройства.</p><a href="#/services">Посмотреть услуги</a></article>
+        <article className="info-card"><Headset aria-hidden="true"/><h3>Поддержка после покупки</h3><p>Если возникли вопросы с подключением, приложением или настройками, опишите ситуацию в заявке. Специалист уточнит детали и предложит дальнейшие шаги.</p><a href="mailto:info@electrobuy.ru">Связаться с поддержкой</a></article>
+      </div>
+      <div className="contact-note"><h3>Как быстрее получить ответ</h3><p>В сообщении укажите модель устройства, удобный способ обратной связи и кратко опишите вопрос. Если обращаетесь по уже оформленному заказу, добавьте его номер. Не отправляйте пароли, коды подтверждения и данные банковских карт.</p></div>
+    </section>
+  </div>
+}
+
+function Loyalty() {
+  return <div className="wrap inner-page"><Breadcrumb label="Программа лояльности"/><div className="page-heading"><p className="section-eyebrow">Больше преимуществ</p><h1>Программа лояльности ElectroBuy</h1><p>Получайте больше пользы от покупок и обслуживания техники.</p></div><div className="loyalty-grid"><article className="info-card"><Star/><h2>Персональные предложения</h2><p>Следите за новыми предложениями и подборками товаров с учётом ваших интересов.</p></article><article className="info-card"><ShieldCheck/><h2>Поддержка покупателей</h2><p>Поможем разобраться с настройкой устройств, совместимостью аксессуаров и вопросами обслуживания.</p></article><article className="info-card"><Headset/><h2>Удобная консультация</h2><p>Обратитесь к специалистам за советом до покупки или после получения устройства.</p></article></div><section className="contact-note"><h2>Как воспользоваться преимуществами</h2><p>Свяжитесь с нами по телефону или оставьте заявку. Уточните интересующий товар или услугу — специалист расскажет об актуальных условиях программы.</p><a className="button primary" href="#/contacts">Связаться с нами</a></section></div>
+}
+
+function About() {
+  return <div className="wrap inner-page about-page">
+    <Breadcrumb label="О нас" />
+    <header className="about-hero">
+      <div className="about-hero-copy">
+        <p className="section-eyebrow">ElectroBuy · о компании</p>
+        <h1>Технологии должны делать жизнь проще</h1>
+        <p>ElectroBuy — пространство электроники и полезных аксессуаров. Мы помогаем разобраться в возможностях устройств и выбрать технику, которая подходит задачам, привычкам и бюджету.</p>
+        <a className="button primary" href="#/catalog">Посмотреть каталог</a>
+      </div>
+      <img src={hero} alt="Подборка современной электроники и гаджетов в магазине ElectroBuy" />
+    </header>
+
+    <section className="about-section about-intro">
+      <div><p className="section-eyebrow">Наша идея</p><h2>Не просто продать устройство — помочь сделать правильный выбор</h2></div>
+      <div><p>Мир электроники постоянно меняется: появляются новые форматы наушников, умные часы, портативные колонки и аксессуары для дома. При этом выбрать подходящую модель бывает непросто — характеристики похожи, а важные различия не всегда очевидны.</p><p>Поэтому в основе ElectroBuy — понятная информация о товарах и внимательное отношение к вопросам покупателей. Мы стремимся объяснять преимущества устройств простым языком, помогать сравнивать варианты и учитывать то, как техника будет использоваться каждый день.</p></div>
+    </section>
+
+    <section className="about-section">
+      <div className="about-section-heading"><p className="section-eyebrow">История идеи</p><h2>Как формировался ElectroBuy</h2><p>Путь компании мы описываем через задачи, которые хотим решать для покупателей.</p></div>
+      <div className="about-timeline">
+        <article><span>01</span><div><h3>Начать с потребностей</h3><p>Идея ElectroBuy выросла из простого наблюдения: покупателю важно не количество технических терминов, а понимание, чем устройство будет полезно именно ему. Так появился подход, в котором на первом месте — сценарии использования и ясные объяснения.</p></div></article>
+        <article><span>02</span><div><h3>Собрать полезный ассортимент</h3><p>Следующий шаг — объединить в одном каталоге категории, которые сопровождают повседневную жизнь: аудиотехнику, носимые гаджеты, устройства для дома и необходимые аксессуары. Важно, чтобы товары было удобно изучать и сравнивать.</p></div></article>
+        <article><span>03</span><div><h3>Поддерживать после покупки</h3><p>Выбором взаимодействие не заканчивается. Подключение, настройка, совместимость и уход за техникой могут вызывать вопросы. Поэтому консультации и помощь с использованием устройств стали важной частью концепции ElectroBuy.</p></div></article>
+      </div>
+    </section>
+
+    <section className="about-image-grid" aria-label="Категории электроники ElectroBuy">
+      <figure><img src={headphonesPhoto} alt="Наушники для музыки, общения и повседневного использования — ассортимент ElectroBuy"/><figcaption><h3>Звук и общение</h3><p>Наушники и аудиоустройства для дома, работы и дороги.</p></figcaption></figure>
+      <figure><img src={homePhoto} alt="Электроника и устройства для комфортного использования дома"/><figcaption><h3>Технологии для дома</h3><p>Практичные устройства, которые помогают организовать повседневные дела.</p></figcaption></figure>
+      <figure><img src={speakerPhoto} alt="Портативная акустика для музыки и отдыха"/><figcaption><h3>Музыка рядом</h3><p>Портативная акустика и аксессуары для любимого контента.</p></figcaption></figure>
+    </section>
+
+    <section className="about-section about-values">
+      <div className="about-section-heading"><p className="section-eyebrow">Наши принципы</p><h2>На чём строится работа</h2></div>
+      <div className="contact-info-grid">
+        <article className="info-card"><ShoppingBag/><h3>Осознанный выбор</h3><p>Помогаем сопоставить характеристики с реальными задачами, чтобы выбирать нужные функции, а не только красивые цифры.</p></article>
+        <article className="info-card"><Headset/><h3>Понятная консультация</h3><p>Готовы объяснить особенности устройств, помочь с подбором и подсказать, на что обратить внимание перед покупкой.</p></article>
+        <article className="info-card"><ShieldCheck/><h3>Внимание к деталям</h3><p>Считаем важными корректные описания, информацию об условиях обслуживания и понятную коммуникацию.</p></article>
+      </div>
+    </section>
+    <section className="about-cta"><div><p className="section-eyebrow">Будем на связи</p><h2>Поможем найти технику под ваши задачи</h2><p>Расскажите, что вы ищете, — вместе разберёмся с вариантами.</p></div><a className="button primary" href="#/contacts">Связаться с нами</a></section>
   </div>
 }
 
@@ -315,7 +377,7 @@ function Footer({ openRequest }) {
       <div className="footer-main">
         <div className="footer-brand"><Brand /><p>Гаджеты, аксессуары и настройка техники.</p><button className="button outline" onClick={() => openRequest({})}>Оставить заявку</button></div>
         <div className="footer-links">
-          <nav aria-label="Ссылки в подвале"><a href="#/catalog">Каталог</a><a href="#/services">Услуги</a><a href="#/services?section=tariffs">Тарифы</a><a href="#/?section=faq">Вопросы и ответы</a></nav>
+          <nav aria-label="Разделы сайта"><a href="#/catalog">Каталог</a><a href="#/services">Услуги</a><a href="#/loyalty">Программа лояльности</a><a href="#/about">О нас</a><a href="#/?section=faq">Вопросы и ответы</a><a href="#/contacts">Контакты</a></nav>
         </div>
         <section className="footer-contacts" aria-label="Контакты магазина">
           <h2>Контакты</h2>
@@ -368,7 +430,7 @@ function ProductReviews({ reviews }) {
 function ProductDetails({ product, add, openRequest }) {
   return <div className="product-detail-content">
     <div className="detail-layout">
-      <div className="detail-product-image"><img src={product.image} alt={'Фотография товара «' + product.name + '»'} /></div>
+      <div className="detail-product-image"><img src={product.image} alt={product.name + '. ' + product.kind + '. Категория: ' + product.category + '. ' + product.description + ' Характеристики: ' + product.specs.map(([name, value]) => name + ': ' + value).join('; ') + '. Цена: ' + money(product.price)} /></div>
       <div><p className="product-kind">{product.kind}</p><p>{product.description}</p>
         <dl className="specs">{product.specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         <div className="prices detail-prices"><strong>{money(product.price)}</strong>{product.old && <del>{money(product.old)}</del>}</div>
@@ -384,7 +446,7 @@ function Cart({ items, update, close, openRequest }) {
   const total = items.reduce((sum, { product, quantity }) => sum + product.price * quantity, 0)
   return <>
     <ul className="cart-list">{items.map(({ product, quantity }) => <li className="cart-item" key={product.id}>
-      <img src={product.image} alt={'Товар «' + product.name + '»'} /><div className="cart-info"><h3>{product.name}</h3><p>{money(product.price * quantity)}</p>
+      <img src={product.image} alt={product.name + '. ' + product.kind + '. ' + product.description + ' Цена: ' + money(product.price)} /><div className="cart-info"><h3>{product.name}</h3><p>{money(product.price * quantity)}</p>
         <div className="stepper"><button disabled={quantity <= 1} aria-label={'Уменьшить количество: ' + product.name} onClick={() => update(product.id, quantity - 1)}><Minus size={16} /></button><span aria-label="Количество">{quantity}</span><button disabled={quantity >= maxQuantity} aria-label={'Увеличить количество: ' + product.name} onClick={() => update(product.id, quantity + 1)}><Plus size={16} /></button></div>
       </div><button className="icon-btn" title="Удалить" aria-label={'Удалить из корзины: ' + product.name} onClick={() => update(product.id, 0)}><X size={18} /></button>
     </li>)}</ul>
@@ -539,8 +601,10 @@ function App() {
       {page === '/catalog' ? <Catalog key={location} params={params} cardProps={cardProps} /> :
         page === '/account' ? <Account /> :
         page === '/services' ? <Services openRequest={openRequest} /> :
-          page === '/contacts' ? <Contacts openRequest={openRequest} /> :
-            <Home cardProps={cardProps} openRequest={openRequest} />}
+        page === '/contacts' ? <Contacts openRequest={openRequest} /> :
+        page === '/loyalty' ? <Loyalty /> :
+        page === '/about' ? <About /> :
+          <Home cardProps={cardProps} openRequest={openRequest} />}
     </main>
     <Footer openRequest={openRequest} />
     {modal?.type === 'product' && <Modal key="product" title={modal.product.name} close={close} wide><ProductDetails product={modal.product} add={add} openRequest={openRequest} />{notice && <p className="dialog-notice" role="status">{notice.text}</p>}</Modal>}
