@@ -51,6 +51,12 @@ function Brand() {
 
 function Header({ page, favorites, quantity, openCart, theme, toggleTheme }) {
   const [menu, setMenu] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+  function submitSearch(event) {
+    event.preventDefault()
+    const query = searchQuery.trim()
+    if (query) window.location.hash = '/catalog?' + new URLSearchParams({ q: query }).toString()
+  }
   useEffect(() => {
     const closeOnWideScreen = () => {
       if (window.matchMedia('(min-width: 761px)').matches) setMenu(false)
@@ -66,12 +72,17 @@ function Header({ page, favorites, quantity, openCart, theme, toggleTheme }) {
         {nav.map(([url, label]) => <a key={url} href={'#' + url} aria-current={page === url ? 'page' : undefined} onClick={() => setMenu(false)}>{label}</a>)}
       </nav>
       <div className="header-actions">
-        <a className="icon-btn" href="#/catalog?favorites=1" aria-label={'Избранное, товаров: ' + favorites} title="Избранное"><Heart size={21} />{favorites > 0 && <span className="counter">{favorites}</span>}</a>
-        <a className="icon-btn account-link" href="#/account" aria-label="Личный кабинет" title="Личный кабинет"><UserRound size={20} /></a>
+        <form className="site-search" role="search" aria-label="Поиск по сайту" onSubmit={submitSearch}>
+          <Search size={18} aria-hidden="true" />
+          <input type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Поиск по сайту" aria-label="Поиск товаров по сайту" />
+          <button type="submit" aria-label="Найти">Найти</button>
+        </form>
         <button className="icon-btn theme-toggle" onClick={toggleTheme} aria-label={theme === 'light' ? 'Включить тёмную тему' : 'Включить светлую тему'} aria-pressed={theme === 'dark'} title={theme === 'light' ? 'Тёмная тема' : 'Светлая тема'}>
           {theme === 'light' ? <Moon size={20} /> : <Sun size={20} />}
         </button>
-        <button className="button dark bag-button" onClick={openCart} aria-label={'Корзина, товаров: ' + quantity}><ShoppingBag size={19} /><span>Корзина</span><span className="bag-count">{quantity}</span></button>
+        <a className="icon-btn" href="#/catalog?favorites=1" aria-label={'Избранное, товаров: ' + favorites} title="Избранное"><Heart size={21} />{favorites > 0 && <span className="counter">{favorites}</span>}</a>
+        <button className="button dark bag-button" onClick={openCart} aria-label={'Открыть корзину, товаров: ' + quantity} title="Корзина"><ShoppingBag size={19} aria-hidden="true" /><span className="bag-count" aria-hidden="true">{quantity}</span></button>
+        <a className="icon-btn account-link" href="#/account" aria-label="Личный кабинет" title="Личный кабинет"><UserRound size={20} /></a>
         <button className="icon-btn menu-button" aria-label={menu ? 'Закрыть меню' : 'Открыть меню'} aria-expanded={menu} aria-controls="site-nav" onClick={() => setMenu((open) => !open)}>{menu ? <X size={23} /> : <Menu size={23} />}</button>
       </div>
     </div>
@@ -80,7 +91,7 @@ function Header({ page, favorites, quantity, openCart, theme, toggleTheme }) {
 
 function ProductCard({ product, favorites, toggleFavorite, add, showProduct }) {
   const favorite = favorites.includes(product.id)
-  return <article className="product-card">
+  return <article className="product-card" aria-label={product.name + ", " + product.kind + ", цена " + money(product.price)}>
     <div className="product-media">
       <button className="product-image" onClick={() => showProduct(product)} aria-label={'Открыть подробную информацию о товаре ' + product.name + '. ' + product.kind + '. ' + product.description + ' Цена ' + money(product.price) + '. Характеристики: ' + product.specs.map(([name, value]) => name + ' — ' + value).join(', ')}>
         <img src={product.image} alt={product.name + '. ' + product.kind + '. Категория: ' + product.category + '. ' + product.description + ' Характеристики: ' + product.specs.map(([name, value]) => name + ': ' + value).join('; ') + '. Цена: ' + money(product.price)} loading="lazy" width="500" height="500" />
@@ -134,7 +145,7 @@ function Home({ cardProps, openRequest }) {
       </section>
       <section className="section faq" id="faq">
         <div className="faq-heading"><h2>Вопросы и ответы</h2><button className="button outline" onClick={() => openRequest({})}>Оставить заявку</button></div>
-        <div className="faq-list">{faq.map(([question, answer]) => <details key={question}><summary>{question}<ChevronDown size={19} aria-hidden="true" /></summary><p>{answer}</p></details>)}</div>
+        <div className="faq-list" aria-label="Часто задаваемые вопросы">{faq.map(([question, answer]) => <details key={question}><summary>{question}<ChevronDown size={19} aria-hidden="true" /></summary><p>{answer}</p></details>)}</div>
       </section>
     </div>
   </div>
@@ -151,7 +162,7 @@ function Catalog({ params, cardProps }) {
   const categoryParam = params.get('category')
   const initialCategory = catalogCategories.includes(categoryParam) ? categoryParam : 'Все'
   const [category, setCategory] = useState(initialCategory)
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(params.get('q') || '')
   const [sort, setSort] = useState(defaultSort)
   const [tags, setTags] = useState([])
   const [min, setMin] = useState('')
@@ -206,7 +217,7 @@ function Catalog({ params, cardProps }) {
     <div className="catalog-tabs" role="group" aria-label="Категории каталога">
       {catalogCategories.map((item) => <button className="pill" key={item} aria-pressed={item === category} onClick={() => setCategory(item)}>{item}</button>)}
     </div>
-    <div className="catalog-layout">
+    <div className="catalog-layout" aria-label="Каталог товаров и фильтры">
       <aside className="filters" aria-label="Фильтры каталога">
         <div className="filter-heading"><h2><SlidersHorizontal size={17} aria-hidden="true" /> Фильтры</h2><button className="text-button" onClick={reset}>Сбросить</button></div>
         <fieldset><legend>Подборки</legend>{flags.map(([key, label]) => <label className="checkbox" key={key}><input type="checkbox" checked={tags.includes(key)} onChange={({ target }) => setTags((current) => target.checked ? [...current, key] : current.filter((item) => item !== key))} />{label}</label>)}</fieldset>
@@ -215,7 +226,7 @@ function Catalog({ params, cardProps }) {
           <input type="number" min="0" step="1" placeholder="До" aria-label="Цена до" value={max} onChange={(event) => setMax(event.target.value === '' ? '' : Math.max(0, event.target.valueAsNumber))} />
         </div>{invalidRange && <small className="field-error" role="alert">Цена «от» выше цены «до».</small>}</fieldset>
       </aside>
-      <section aria-label="Результаты поиска">
+      <section aria-label="Результаты поиска товаров">
         <div className="catalog-controls">
           <label className="search"><Search size={19} aria-hidden="true" /><input type="search" aria-label="Поиск по каталогу" placeholder="Поиск по каталогу" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
           <label className="sort"><select aria-label="Сортировка" value={sort} onChange={(event) => setSort(event.target.value)}><option value="popular">По популярности</option><option value="price-asc">Сначала дешевле</option><option value="price-desc">Сначала дороже</option><option value="new">Сначала новинки</option></select><ChevronDown size={16} aria-hidden="true" /></label>
@@ -285,7 +296,7 @@ function Contacts({ openRequest }) {
     </section>
     <section className="contact-details section" aria-labelledby="contact-help-title">
       <div className="page-heading"><p className="section-eyebrow">Мы на связи</p><h2 id="contact-help-title">Чем мы можем помочь</h2><p>Команда ElectroBuy поможет с выбором техники, оформлением заказа и вопросами после покупки.</p></div>
-      <div className="contact-info-grid">
+      <div className="contact-info-grid" aria-label="Способы связи и поддержки">
         <article className="info-card"><Phone aria-hidden="true"/><h3>Консультация перед покупкой</h3><p>Расскажите, для каких задач выбираете устройство. Поможем сравнить характеристики, подобрать совместимые аксессуары и сориентируем по доступным вариантам.</p><a href="tel:+74951234567">Позвонить: {contactPhone}</a></article>
         <article className="info-card"><Truck aria-hidden="true"/><h3>Доставка и получение</h3><p>Уточните состояние заказа, удобный способ получения и ориентировочные сроки доставки. Для самовывоза рекомендуем заранее подтвердить готовность заказа.</p><a href="mailto:info@electrobuy.ru">Написать по электронной почте</a></article>
         <article className="info-card"><ShieldCheck aria-hidden="true"/><h3>Гарантия и обслуживание</h3><p>Подскажем, какие документы понадобятся для обращения по гарантии, и поможем организовать диагностику или настройку приобретённого устройства.</p><a href="#/services">Посмотреть услуги</a></article>
@@ -297,7 +308,24 @@ function Contacts({ openRequest }) {
 }
 
 function Loyalty() {
-  return <div className="wrap inner-page"><Breadcrumb label="Программа лояльности"/><div className="page-heading"><p className="section-eyebrow">Больше преимуществ</p><h1>Программа лояльности ElectroBuy</h1><p>Получайте больше пользы от покупок и обслуживания техники.</p></div><div className="loyalty-grid"><article className="info-card"><Star/><h2>Персональные предложения</h2><p>Следите за новыми предложениями и подборками товаров с учётом ваших интересов.</p></article><article className="info-card"><ShieldCheck/><h2>Поддержка покупателей</h2><p>Поможем разобраться с настройкой устройств, совместимостью аксессуаров и вопросами обслуживания.</p></article><article className="info-card"><Headset/><h2>Удобная консультация</h2><p>Обратитесь к специалистам за советом до покупки или после получения устройства.</p></article></div><section className="contact-note"><h2>Как воспользоваться преимуществами</h2><p>Свяжитесь с нами по телефону или оставьте заявку. Уточните интересующий товар или услугу — специалист расскажет об актуальных условиях программы.</p><a className="button primary" href="#/contacts">Связаться с нами</a></section></div>
+  return <div className="wrap inner-page loyalty-page">
+    <Breadcrumb label="Программа лояльности" />
+    <div className="page-heading"><p className="section-eyebrow">Больше преимуществ</p><h1>Программа лояльности ElectroBuy</h1><p>Пользуйтесь специальными предложениями, получайте бонусы и экономьте на следующих покупках.</p></div>
+    <section className="loyalty-intro" aria-labelledby="loyalty-how-title"><h2 id="loyalty-how-title">Как это работает</h2><ol className="loyalty-steps"><li><strong>Выберите товар</strong><span>Изучите каталог и добавьте нужные товары в корзину.</span></li><li><strong>Примените промокод</strong><span>Сообщите код при оформлении заявки или специалисту при подтверждении заказа.</span></li><li><strong>Получите выгоду</strong><span>Скидка учитывается при согласовании заказа, если соблюдены условия предложения.</span></li></ol></section>
+    <div className="loyalty-grid">
+      <article className="info-card"><Star aria-hidden="true"/><h2>Персональные предложения</h2><p>Подборки и специальные условия на гаджеты, аудиотехнику и аксессуары.</p></article>
+      <article className="info-card"><ShieldCheck aria-hidden="true"/><h2>Поддержка покупателей</h2><p>Помощь с настройкой устройств, совместимостью аксессуаров и вопросами обслуживания.</p></article>
+      <article className="info-card"><Headset aria-hidden="true"/><h2>Консультации</h2><p>Обратитесь к специалистам до покупки или после получения устройства.</p></article>
+    </div>
+    <section className="promo-section" aria-labelledby="promo-title"><div className="section-heading"><div><p className="section-eyebrow">Специальные предложения</p><h2 id="promo-title">Промокоды ElectroBuy</h2></div></div><p className="promo-disclaimer">Демонстрационные промокоды для проекта. Перед применением уточните актуальность и условия у менеджера.</p>
+      <div className="promo-grid">
+        <article className="promo-card"><span className="promo-value">−5%</span><h3>WELCOME5</h3><p>Скидка 5% на первый заказ от 3 000 ₽.</p><code>WELCOME5</code></article>
+        <article className="promo-card"><span className="promo-value">−10%</span><h3>GADGET10</h3><p>Скидка 10% на аксессуары при покупке от 5 000 ₽.</p><code>GADGET10</code></article>
+        <article className="promo-card"><span className="promo-value">−500 ₽</span><h3>THANKS500</h3><p>Скидка 500 ₽ на заказ от 7 000 ₽.</p><code>THANKS500</code></article>
+      </div>
+    </section>
+    <section className="contact-note"><h2>Условия участия</h2><ul><li>Промокоды вводятся или сообщаются менеджеру до подтверждения заказа.</li><li>Один промокод применяется к одному заказу; суммирование скидок не предусмотрено.</li><li>Скидки не обмениваются на деньги и не распространяются на услуги, если не согласовано иное.</li><li>Условия и срок действия предложения необходимо подтвердить у специалиста.</li></ul><p>Чтобы узнать об актуальных предложениях, свяжитесь с нами.</p><a className="button primary" href="#/contacts">Связаться с нами</a></section>
+  </div>
 }
 
 function About() {
@@ -335,7 +363,7 @@ function About() {
 
     <section className="about-section about-values">
       <div className="about-section-heading"><p className="section-eyebrow">Наши принципы</p><h2>На чём строится работа</h2></div>
-      <div className="contact-info-grid">
+      <div className="contact-info-grid" aria-label="Способы связи и поддержки">
         <article className="info-card"><ShoppingBag/><h3>Осознанный выбор</h3><p>Помогаем сопоставить характеристики с реальными задачами, чтобы выбирать нужные функции, а не только красивые цифры.</p></article>
         <article className="info-card"><Headset/><h3>Понятная консультация</h3><p>Готовы объяснить особенности устройств, помочь с подбором и подсказать, на что обратить внимание перед покупкой.</p></article>
         <article className="info-card"><ShieldCheck/><h3>Внимание к деталям</h3><p>Считаем важными корректные описания, информацию об условиях обслуживания и понятную коммуникацию.</p></article>
@@ -358,7 +386,7 @@ function Account() {
     <Breadcrumb label="Личный кабинет" />
     <div className="page-heading"><h1>Личный кабинет</h1><p>Сохраните контактные данные — они будут подставляться при оформлении заявки на этом устройстве.</p></div>
     <div className="account-layout">
-      <form className="contact-list account-form" onSubmit={submit}>
+      <form className="contact-list account-form" aria-label="Форма данных личного кабинета" onSubmit={submit}>
         <h2>Мои данные</h2>
         <label>Имя<input value={profile.name} onChange={(event) => update('name', event.target.value)} autoComplete="name" minLength="2" maxLength="80" required /></label>
         <label>Электронная почта<input type="email" value={profile.email} onChange={(event) => update('email', event.target.value)} autoComplete="email" required /></label>
@@ -377,7 +405,7 @@ function Footer({ openRequest }) {
       <div className="footer-main">
         <div className="footer-brand"><Brand /><p>Гаджеты, аксессуары и настройка техники.</p><button className="button outline" onClick={() => openRequest({})}>Оставить заявку</button></div>
         <div className="footer-links">
-          <nav aria-label="Разделы сайта"><a href="#/catalog">Каталог</a><a href="#/services">Услуги</a><a href="#/loyalty">Программа лояльности</a><a href="#/about">О нас</a><a href="#/?section=faq">Вопросы и ответы</a><a href="#/contacts">Контакты</a></nav>
+          <nav aria-label="Навигация в подвале"><a href="#/">Главная</a><a href="#/catalog">Каталог</a><a href="#/services">Услуги</a><a href="#/about">О нас</a><a href="#/contacts">Контакты</a></nav>
         </div>
         <section className="footer-contacts" aria-label="Контакты магазина">
           <h2>Контакты</h2>
